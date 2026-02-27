@@ -1,0 +1,14 @@
+config:
+  target: "http://192.168.100.10"
+  phases:
+    - name: "Fase de Calentamiento"
+      duration: 20
+      arrivalRate: 5
+    - name: "Carga de Sustentación"
+      duration: 40
+      arrivalRate: 20  
+scenarios:
+  - name: "Petición al microservicio"
+    flow:
+      - get:
+          url: "/"
