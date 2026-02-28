@@ -49,6 +49,13 @@ defaults
     timeout  server   50s
     errorfile 503 /etc/haproxy/errors/503.http
 
+resolvers consul
+    nameserver consul 127.0.0.1:8600
+    accepted_payload_size 8192
+    hold valid 5s
+    hold nx 5s
+    hold other 5s
+
 frontend http-in
     bind *:80
     default_backend web-backend
@@ -57,13 +64,7 @@ backend web-backend
     balance roundrobin
     option  httpchk GET /health
     http-check expect status 200
-
-    server web1-3000 192.168.100.11:3000 check inter 3s fall 2 rise 2
-    server web1-3001 192.168.100.11:3001 check inter 3s fall 2 rise 2
-    server web1-3002 192.168.100.11:3002 check inter 3s fall 2 rise 2
-    server web2-3000 192.168.100.12:3000 check inter 3s fall 2 rise 2
-    server web2-3001 192.168.100.12:3001 check inter 3s fall 2 rise 2
-    server web2-3002 192.168.100.12:3002 check inter 3s fall 2 rise 2
+    server-template web 1-6 _mymicroservice._tcp.service.consul resolvers consul resolve-prefer ipv4 resolve-opts allow-dup-ip check
 
 listen stats
     bind *:8404
